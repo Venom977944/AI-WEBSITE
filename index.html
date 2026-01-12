@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CreatorAI – Classic Edition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- GSAP -->
+<script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+
+<!-- Three.js -->
+<script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+
+<style>
+  body {
+    background: #0b0f14;
+    color: #e5e7eb;
+    font-family: Inter, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .card-hover {
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,.6);
+  }
+
+  .ai-pulse {
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: .4; }
+    50% { opacity: 1; }
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="flex justify-between items-center px-8 py-6 border-b border-white/10">
+  <h1 class="text-xl font-semibold tracking-wide">CreatorAI</h1>
+  <button class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 transition">
+    Get Started
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center px-8">
+  <canvas id="bg"></canvas>
+
+  <div class="max-w-2xl">
+    <p class="text-sm text-blue-400 mb-3 ai-pulse">AI SYSTEM ONLINE</p>
+
+    <h2 class="text-5xl font-bold leading-tight">
+      Create Content <br>
+      Built to <span class="text-blue-500">Convert</span>
+    </h2>
+
+    <p class="text-white/60 mt-5">
+      Generate ready-to-post visuals, captions, and hooks
+      designed for creators and affiliate marketers.
+    </p>
+
+    <button id="heroBtn"
+      class="mt-8 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 transition">
+      Generate Content
+    </button>
+  </div>
+</section>
+
+<!-- GENERATOR -->
+<section class="max-w-5xl mx-auto px-8 py-20">
+  <div class="glass rounded-2xl p-8">
+    <h3 class="text-lg font-semibold mb-6">AI Content Generator</h3>
+
+    <div class="grid md:grid-cols-3 gap-4">
+      <select class="bg-black/40 p-3 rounded-lg">
+        <option>Instagram Reels</option>
+        <option>YouTube Shorts</option>
+        <option>Ad Creative</option>
+      </select>
+
+      <select class="bg-black/40 p-3 rounded-lg">
+        <option>Fitness</option>
+        <option>Finance</option>
+        <option>Tech</option>
+      </select>
+
+      <select class="bg-black/40 p-3 rounded-lg">
+        <option>Sales</option>
+        <option>Clicks</option>
+        <option>Followers</option>
+      </select>
+    </div>
+
+    <button id="generate"
+      class="mt-6 w-full bg-blue-600 py-3 rounded-xl hover:bg-blue-700 transition">
+      Generate
+    </button>
+
+    <p id="thinking" class="hidden mt-4 text-blue-400 text-sm">
+      AI processing request…
+    </p>
+  </div>
+</section>
+
+<!-- OUTPUT -->
+<section id="output" class="hidden max-w-6xl mx-auto px-8 pb-20">
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <div class="glass rounded-xl p-4 card-hover">
+      <div class="h-40 bg-black rounded-lg flex items-center justify-center text-white/50">
+        Image Preview
+      </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 card-hover">
+      <div class="h-40 bg-black rounded-lg flex items-center justify-center text-white/50">
+        Video Preview
+      </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 card-hover">
+      <h4 class="font-medium mb-2">AI Copy</h4>
+      <p class="text-sm text-white/70">
+        This product is quietly becoming a favorite — and here’s why.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/10 py-6 text-center text-white/40 text-sm">
+  © 2025 CreatorAI. All rights reserved.
+</footer>
+
+<!-- JS -->
+<script>
+/* ===== PAGE ANIMATION ===== */
+gsap.from("nav", { y: -40, opacity: 0, duration: .8 });
+gsap.from("section", { opacity: 0, y: 40, duration: 1, stagger: .2 });
+
+/* ===== GENERATE FLOW ===== */
+const btn = document.getElementById("generate");
+const thinking = document.getElementById("thinking");
+const output = document.getElementById("output");
+
+btn.onclick = () => {
+  thinking.classList.remove("hidden");
+  output.classList.add("hidden");
+
+  setTimeout(() => {
+    thinking.classList.add("hidden");
+    output.classList.remove("hidden");
+    gsap.from("#output", { opacity: 0, y: 60, duration: 1 });
+  }, 1500);
+};
+
+/* ===== THREE.JS BACKGROUND ===== */
+const canvas = document.getElementById("bg");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 3;
+
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const geometry = new THREE.IcosahedronGeometry(1, 1);
+const material = new THREE.MeshStandardMaterial({
+  color: 0x2563eb,
+  wireframe: true
+});
+const sphere = new THREE.Mesh(geometry, material);
+scene.add(sphere);
+
+const light = new THREE.PointLight(0xffffff, 1);
+light.position.set(5,5,5);
+scene.add(light);
+
+function animate() {
+  requestAnimationFrame(animate);
+  sphere.rotation.y += 0.002;
+  sphere.rotation.x += 0.001;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
+<canvas id="interactive"></canvas>
+
+<script>
+const canvas = document.getElementById("interactive");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let mouse = { x: null, y: null };
+
+window.addEventListener("mousemove", e => {
+  mouse.x = e.x;
+  mouse.y = e.y;
+});
+
+const dots = [];
+
+class Dot {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = 2;
+  }
+  draw() {
+    ctx.fillStyle = "#6ea0ff";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  update() {
+    const dx = mouse.x - this.x;
+    const dy = mouse.y - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < 120) {
+      this.x -= dx / 20;
+      this.y -= dy / 20;
+    }
+    this.draw();
+  }
+}
+
+for (let i = 0; i < 100; i++) dots.push(new Dot());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  dots.forEach(d => d.update());
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+<canvas id="neural"></canvas>
+<script>
+const c = document.getElementById("neural");
+const ctx = c.getContext("2d");
+c.width = innerWidth;
+c.height = innerHeight;
+
+const points = Array.from({ length: 60 }, () => ({
+  x: Math.random() * c.width,
+  y: Math.random() * c.height,
+  vx: (Math.random() - 0.5) * 0.3,
+  vy: (Math.random() - 0.5) * 0.3
+}));
+
+function draw() {
+  ctx.clearRect(0,0,c.width,c.height);
+  points.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0 || p.x > c.width) p.vx *= -1;
+    if (p.y < 0 || p.y > c.height) p.vy *= -1;
+
+    ctx.fillStyle = "#93c5fd";
+    ctx.fillRect(p.x,p.y,2,2);
+  });
+
+  for (let i=0;i<points.length;i++) {
+    for (let j=i;j<points.length;j++) {
+      const dx = points[i].x - points[j].x;
+      const dy = points[i].y - points[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 140) {
+        ctx.strokeStyle = `rgba(147,197,253,${1 - d/140})`;
+        ctx.beginPath();
+        ctx.moveTo(points[i].x,points[i].y);
+        ctx.lineTo(points[j].x,points[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
